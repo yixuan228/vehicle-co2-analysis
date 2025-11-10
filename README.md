@@ -1,142 +1,179 @@
-# Data Mining: Vehicle CO2 Emission Modeling and Prediction
+# Vehicle CO₂ Emission Modeling and Prediction
+*Master’s Coursework – Data Engineering*
 
-Master's Coursework of Module *Data Engineering*.
+## 1. Project Overview
+This project builds a comprehensive machine learning framework to analyze, model, and predict vehicle CO₂ emissions using Canadian vehicle specification data. 
+Multiple machine learning models—including neural networks, regression models, clustering techniques, and classification models—are developed and compared. 
 
-## Project Overview
+The workflow contains two complementary work-streams:
 
+### Work-Stream 1 — CO₂ Prediction & Manufacturer Benchmarking
 
-## Data Description
+- Develop 8 regression models (Neural Network, ElasticNet, SVR, Random Forest, etc.)
+- Perform 20-fold cross-validation and hyperparameter tuning
+- Conduct statistical testing (Shapiro–Wilk, t-test/Wilcoxon, Friedman, Nemenyi)
+- Evaluate manufacturer over-/under-performance using prediction residuals
+- Build an early-stage CO₂ predictor using only design specifications (no fuel data)
 
+### Work-Stream 2 — Clustering & Market Category Classification
 
-## Notebook Structure
+- Apply unsupervised clustering to derive emission-based vehicle categories
+- Train a multi-input Autoencoder to learn vehicle embeddings
+- Create five market segments (economy → luxury)
+- Train a classification model to predict emission/market category from design features
 
-Notebook1 Prepare Dataset
-Readme: In this notebook, CO2 Emission data is preprocessed, and two types of dataset are saved for the following two work streams.
+The workflow is organized into several Jupyter Notebooks, each responsible for a specific stage of data preparation, modeling, or evaluation.
 
-- **Content in this notebook:** Data Processing
+---
 
-    - Feature Engineering: Divide two Features: `Transmission` and `Model`
+## 2. Data Description
+- **Original dataset:** `CO2 Emissions_Canada.csv`  
+- The dataset includes vehicle specifications such as engine size, transmission type, fuel type, and vehicle model.  
+- **Target variable (regression tasks):** CO₂ emissions (g/km)
 
-    - Data Encoding: Change all the categorical variable into dummy variable
+---
 
-    - Dataset Division: Split the two dataset into train and test dataset (set random seeed to maintain reprocducibility)
+## 3. Notebook Structure
 
-    - Dataset Saving: Save the four files: dataset1-train, dataset1-test, dataset2-train, dataset2-test.
+---
 
-- **Input/Output of this notebook:**
+### Notebook 1 — Dataset Preparation
+**Purpose:** Clean data, engineer features, and prepare datasets for all downstream models.
 
-     - Input: *CO2 Emissions_Canada.csv*
+#### Main Tasks
+- Remove rare vehicle types (e.g., natural-gas vehicles)
+- Feature engineering:
+- Transmission → manual flag + gear count
+- Model string → wheelbase type, 4WD, FFV
+- Energy density (MJ/100 km) from fuel consumption
+- Categorical encoding (one-hot / K-fold target encoding) 
+- Train/test split and dataset export 
 
-     - Output: four csv files: 
-     
-        *Dataset1_train.csv*, *Dataset1_test.csv*,
-        
-        *Dataset2_train.csv*, *Dataset2_test.csv*
+#### Data Export:
+- `Dataset1_train.csv`  
+- `Dataset1_test.csv`  
+- `Dataset2_train.csv`  
+- `Dataset2_test.csv`  
 
-Note: In this part, data standerdization is not included. 
+> *Note: Standardization is not performed here; it is applied later when needed.*
 
-# Notebook 2-1: Predicting CO2 emissions using Neural Networks
-Readme: In this notebook, NN models are constructed for CO2 Emission prediction, and the best model is selected and K-means validation is applied.
+---
 
-- **Notebook content**:
-    - Design the architecture of NN and explore different model configuration
+### Notebook 2-1 — Neural Network Regression
+**Purpose:** Develop neural network models for CO₂ emission prediction and identify the optimal architecture.
 
-    - Tune hyperparameters and select the best model
+#### Main Tasks
+- Design and experiment with different neural network architectures  
+- Hyperparameter tuning (layers, units, activation functions, learning rate, batch size, etc.)  
+- Select and save the best model  
+- Apply K-means clustering as supplementary validation
 
-- **Notebook Output**:
+#### Outputs
+- Best neural network model  
+- Validation and test results
 
-    - Best model file
+---
 
-    - The validation and test results of the best Neural Netwrok model
+### Notebook 2-2 — Predicting CO₂ Emissions Using Regression Models
 
-# Notebook 2-2: Predicting CO2 emissions using Regression Models
-Readme: In this notebook, Regression models are constructed for CO2 Emission prediction, and the best model is selected and K-means validation is applied.
+**Purpose:** Build and compare traditional regression models.
 
-- **Regression Model in this Notebook**:
+#### Models Included
+- Lasso Regression  
+- Ridge Regression  
+- Elastic Net Regression (GridSearchCV & W&B versions) 
+- Support Vector Regression (SVR)  
+- Decision Tree Regressor  
+- Random Forest Regressor  
 
-    - Linear Regression Lasso
-     
-    - Linear Regrssion Ridge Regression
+#### Main Tasks
+- Grid search hyperparameter tuning
+- Recursive Feature Elimination (for Random Forest)
+- Box–Cox transformation where appropriate
+- Model comparison via cross-validation
+- Save best-performing model
 
-    - Support Vector Machines
+---
 
-    - Decision Tree Regressor
+### Notebook 2-3: Visual Benchmarking of Car Manufacturers
 
-    - Random Forest Regressor
+#### Purpose
+This analysis aims to evaluate the performance of a machine learning model in predicting vehicle CO2 emissions. By comparing predicted values with actual measurements, it identifies how accurately the model performs across different vehicle manufacturers and highlights areas for potential improvement.
 
-    - Tune hyperparameters using grid search
+#### Metrics and Methods
+- **Prediction Error**: The difference between the predicted and actual CO2 emissions for each vehicle.  
+- **Mean Difference**: The average prediction error per manufacturer, indicating systematic bias.  
+- **Total Difference**: The total prediction error per manufacturer, reflecting overall cumulative deviation.
 
-- **Notebook Output**:
+#### Analysis Workflow
+1. Load and integrate test data and model predictions into a single dataset.  
+2. Calculate the prediction error for each vehicle.  
+3. Aggregate errors by manufacturer, computing both mean and total differences.  
+4. Compare manufacturers to identify variations in model performance and highlight areas needing improvement.
 
-    - Model predicted CO2 emission
+#### Key Findings
+- The model exhibits varying prediction performance across different manufacturers; some brands show larger errors, suggesting the need for targeted optimization.  
+- Mean difference helps detect systematic bias for specific manufacturers.  
+- Total difference provides insight into overall cumulative prediction deviation, useful for model refinement.
 
-    - The validation and test results of the best regression model
+#### Value
+This analysis offers guidance for model improvement by identifying manufacturers where predictions are less accurate. It also lays the groundwork for more refined modeling of CO2 emissions data in future work.
 
-# Notebook 2-2 Clustering Model Selection
-Readme: In this notebook, clustering model is constructed, using three types of models to cluster.
+---
 
-- **Cluster Method this notebook:**
+### Notebook 3-1 — Unsupervised Clustering
+**Purpose:** Discover structural patterns and emission-based categories.
 
-     - k-means clustering
+#### Clustering Methods
+- K-means  
+- DBSCAN  
+- Agglomerative hierarchical clustering
 
-     - DBSCAN clustering
+#### Evaluation Metrics
+- Adjusted Rand Index (ARI)  
+- Normalized Mutual Information (NMI)  
+- Cosine Similarity  
 
-     - Agglomerative clustering
+> *Different clustering methods require different evaluation strategies.*
 
-- **Performance Metrics**:
+---
 
-    - ARI, NMI, and Cosine Similarity
+### Notebook 3-2 — Classification Model and ROC Analysis
+**Purpose:** Implement a binary classification model for CO₂ emission level prediction.
 
-Note: Different method has different ways to evaluate.
+#### Model
+- Logistic Regression
 
-# Notebook 2-3 Classification Model and ROC
-Readme: In this notebook, clasification model is implemented.
+#### Evaluation Metrics
+- ROC curve  
+- Confusion matrix  
+- Recall
 
-- **Classification Method this notebook:** Logistic Regression
+---
 
-- **Performance Metrics**:
+### Notebook 4 — Model Evaluation and Comparison
+**Purpose:** Compare all candidate models to assess generalization performance and identify potential overfitting.
 
-    - ROC curve
+#### Candidate Models
+- Optimal Neural Network  
+- Optimal Lasso Regressor  
+- Optimal Ridge Regressor  
+- Optimal Elastic Net Regressor  
+- Optimal SVR  
+- Optimal Decision Tree Regressor  
+- Optimal Random Forest Regressor  
 
-    - Confusion Martix
+#### Evaluation Metrics
+- Mean Squared Error (MSE)  
+- Mean Absolute Error (MAE)  
+- Mean Absolute Percentage Error (MAPE)  
+- R² Score (Coefficient of Determination)
 
-    - Recall
+---
 
-Note: Different method has different ways to evaluate.
-
-# Notebook 3 Evaluation 
-**The Aim of this Notebook**
-
-- Choose the best model between different models, checking risk of overfitting and performance.
-
-- **Input**: different k-fold validation values of different models
-
-- **Output**: Different model performance
-
-- **Validation type**: Cross-validation (k-fold); split training dataset into training subset and validation subset
-
-**Candidate Models**
-
-- Optimal Neural Network Model
-
-- Optimal Lasso Regressor
-
-- Optimal Ridge Regressor
-
-- Optimal Elastic_Net_Regressor
-
-- Optimal Support Vector Regressor
-
-- Optimal Decision Tree Regressor
-
-- Optimal Random Forrests Regressor
-
-**Model Generalizetion Performance Metric**
-
-- **MSE, R2, MAE, MAPE**
-
-
-## Usage
+## 4. Usage Instructions
 1. Clone or download the project  
-2. Launch Jupyter Notebook in your local environment  
-3. Run the notebook cells in sequence to reproduce the results
+2. Launch Jupyter Notebook  
+3. Execute all notebooks in sequence to reproduce results  
+
+---
